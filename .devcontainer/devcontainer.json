@@ -1,0 +1,24 @@
+{
+  "name": "specs",
+  // Node >= 22.20 is required by OpenSpec
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-trixie",
+  "runArgs": [
+    "--name=yag-specs"
+  ],
+  "mounts": [
+    {
+      "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.ssh",
+      "target": "/home/node/.ssh",
+      "type": "bind"
+    }
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteUser": "node",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "eamodio.gitlens"
+      ]
+    }
+  }
+}
