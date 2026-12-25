@@ -1,19 +1,17 @@
 {
-  "name": "specs",
-  // Node >= 22.20 is required by OpenSpec
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-trixie",
+  "name": "yag-specs",
+  "image": "mcr.microsoft.com/devcontainers/python:3.15-trixie",
   "runArgs": [
     "--name=yag-specs"
   ],
   "mounts": [
     {
       "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.ssh",
-      "target": "/home/node/.ssh",
+      "target": "/home/vscode/.ssh",
       "type": "bind"
     }
   ],
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "remoteUser": "node",
   "customizations": {
     "vscode": {
       "extensions": [
