@@ -129,12 +129,16 @@ Owner: webapp · Downstream: sigsvc, yagsvc · [Confirmed] · Evidence: webapp `
 - **THEN** the session row is deleted and the container stopped, rather than paused
 
 ### Requirement: Session timers
-jobs' session rules (pending > 20 s, paused > 600 s, orphan session > 30 s) SHALL measure from `sessions.updated`, which any row update refreshes. Container rules (orphan container > 30 s, paused container > 900 s) SHALL measure from Docker container **creation** time.
-Owner: jobs, sqldb · [Confirmed] · Evidence: jobs `jobs/trim_sessions.py:18-21,51-122`; sqldb `init/102…:37-50`. Issue: X-17.
+jobs' session rules (pending > 20 s, paused > 600 s, orphan session > 30 s) SHALL measure from `sessions.updated`, refreshed by any row update. The orphan-container rule (> 30 s) SHALL measure from creation. The paused-container rule (> 900 s) SHALL measure from its owning session's `updated` (by `container.id`) while that session is `paused`, or from creation if unowned.
+Owner: jobs, sqldb · [Confirmed] · Evidence: jobs `jobs/trim_sessions.py:18-21,51-133`; sqldb `init/102…:37-50`.
 
 #### Scenario: Pause late in a long session
 - **WHEN** a container created 20 minutes ago is paused
-- **THEN** jobs stops it within about 5 s, so the 600 s paused-session window does not apply
+- **THEN** jobs does not stop it on the next tick, and the 600 s paused-session window applies
+
+#### Scenario: Resume of a long-running session
+- **WHEN** resume has set a session to `pending` while its container, created more than 900 s ago, is still paused
+- **THEN** the paused-container rule does not stop the container
 
 ### Requirement: Quota is one session per user
 A user SHALL have at most one session in any state, enforced by the yagsvc check and the DB constraint. A session for another app SHALL be reported as code 1429, "Too Many Game Sessions". A same-app conflict SHALL be reported as 1409, "Service Unavailable".
